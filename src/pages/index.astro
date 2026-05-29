@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { getAllPosts, getFeaturedImage, getAuthorName, formatDate } from '../lib/wp';
+
+const posts = await getAllPosts();
+---
+
+<Base>
+  <ul class="post-list">
+    {
+      posts.map((post) => {
+        const img = getFeaturedImage(post);
+        const author = getAuthorName(post);
+        return (
+          <li class="post-card">
+            {img && (
+              <a href={`/blog/${post.slug}/`} class="post-card-image">
+                <img src={img.source_url} alt={img.alt_text} loading="lazy" />
+              </a>
+            )}
+            <div class="post-card-body">
+              <h2 class="post-card-title">
+                <a href={`/blog/${post.slug}/`} set:html={post.title.rendered} />
+              </h2>
+              <p class="post-meta">
+                {formatDate(post.date)}
+                {author && ` · ${author}`}
+              </p>
+              <div class="post-excerpt wp" set:html={post.excerpt.rendered} />
+              <a class="read-more" href={`/blog/${post.slug}/`}>
+                Read more →
+              </a>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
+</Base>

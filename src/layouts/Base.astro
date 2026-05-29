@@ -1,0 +1,36 @@
+---
+import { getSiteInfo } from '../lib/wp';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const site = await getSiteInfo();
+const { title, description = site.description } = Astro.props;
+const pageTitle = title ? `${title} - ${site.name}` : site.name;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title set:html={pageTitle} />
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="site-title" href="/" set:html={site.name} />
+      {site.description && <p class="site-tagline">{site.description}</p>}
+    </header>
+    <main class="container">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>Content from WordPress. Rendered by Astro. Hosted on InstaPods.</p>
+    </footer>
+  </body>
+</html>

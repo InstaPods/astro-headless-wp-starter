@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import {
+  getAllPosts,
+  getFeaturedImage,
+  getAuthorName,
+  getCategories,
+  formatDate,
+  type WPPost,
+} from '../../lib/wp';
+
+// One static page per post. getStaticPaths runs at build time, fetches the
+// full list once, and hands each post to its page as a prop - so the page
+// body never re-fetches.
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: WPPost;
+}
+
+const { post } = Astro.props;
+const img = getFeaturedImage(post);
+const author = getAuthorName(post);
+const categories = getCategories(post);
+const metaDescription = post.excerpt.rendered.replace(/<[^>]+>/g, '').trim();
+---
+
+<Base title={post.title.rendered} description={metaDescription}>
+  <article class="post">
+    <header class="post-header">
+      <p class="post-meta">
+        {formatDate(post.date)}
+        {author && ` · ${author}`}
+      </p>
+      <h1 set:html={post.title.rendered} />
+      {
+        categories.length > 0 && (
+          <p class="post-cats">
+            {categories.map((c) => (
+              <span class="cat">{c.name}</span>
+            ))}
+          </p>
+        )
+      }
+    </header>
+    {img && <img class="post-hero" src={img.source_url} alt={img.alt_text} />}
+    <div class="post-content wp" set:html={post.content.rendered} />
+    <p class="back"><a href="/">← All posts</a></p>
+  </article>
+</Base>
